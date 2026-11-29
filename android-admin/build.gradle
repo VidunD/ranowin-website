@@ -1,3 +1,6 @@
 plugins {
     id 'com.android.application' version '8.5.2' apply false
 }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
