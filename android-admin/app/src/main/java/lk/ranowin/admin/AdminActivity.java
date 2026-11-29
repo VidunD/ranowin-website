@@ -54,6 +54,8 @@ public class AdminActivity extends Activity {
         setContentView(root);
 
         setup(web);
+        enableDark(web);
+        web.setBackgroundColor(Color.parseColor("#121018"));
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
                 return openExternalIfNeeded(r.getUrl());
@@ -116,6 +118,15 @@ public class AdminActivity extends Activity {
         s.setBuiltInZoomControls(false);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
+    }
+
+        private void enableDark(WebView w) {
+        WebSettings s = w.getSettings();
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, true);
+        } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+            WebSettingsCompat.setForceDark(s, WebSettingsCompat.FORCE_DARK_ON);
+        }
     }
 
     private boolean openExternalIfNeeded(Uri u) {
