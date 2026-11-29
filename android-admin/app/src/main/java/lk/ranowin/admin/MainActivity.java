@@ -34,13 +34,13 @@ public class MainActivity extends Activity {
         title.setText("Ranowin Admin");
         title.setTextSize(28);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(Color.parseColor("#43246F"));
+        title.setTextColor(Color.parseColor("#D9C8FF"));
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
         TextView sub = new TextView(this);
         sub.setText("Choose a panel, then sign in");
-        sub.setTextColor(Color.parseColor("#696274"));
+        sub.setTextColor(Color.parseColor("#A79FB5"));
         sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, (int) (6 * d), 0, (int) (28 * d));
         root.addView(sub);
@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, (int) (18 * d), 0, (int) (18 * d));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#55318A"));
+        bg.setColor(Color.parseColor("#6B43AD"));
         bg.setCornerRadius(14 * d);
         t.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
