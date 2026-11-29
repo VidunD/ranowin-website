@@ -25,6 +25,8 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import androidx.webkit.WebSettingsCompat;
+import androidx.webkit.WebViewFeature;
 
 /** Hosts one Apps Script admin web app in a WebView. */
 public class AdminActivity extends Activity {
