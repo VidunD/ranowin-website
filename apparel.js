@@ -33,33 +33,22 @@ function openProduct(id){
  '<div class="custom-options"><h3>Customize your T-Shirt</h3><label>Printing method<select id="printMethod"><option value="No print">No print</option><option value="DTF Print">DTF Print</option><option value="Embroidery">Embroidery</option><option value="Custom design - discuss">Custom design - discuss</option></select></label><label>Print / embroidery placement<select id="printPlacement"><option value="Not applicable">Not applicable</option><option>Left chest</option><option>Right chest</option><option>Center front</option><option>Back</option><option>Both front and back</option><option>Sleeve</option><option>Custom placement - explain below</option></select></label><label>Back neck label<select id="neckLabel"><option value="Keep existing label">Keep existing label</option><option value="Custom woven brand label">Custom woven brand label</option><option value="Printed neck label">Printed neck label</option><option value="Remove existing label">Remove existing label</option><option value="Discuss custom label">Discuss custom label</option></select></label><label>Custom design / label instructions<textarea id="customInstructions" rows="3" maxlength="1000" placeholder="Describe your design, logo size, colours, exact position or neck label changes..."></textarea></label><p class="design-help">Upload your artwork/logo in the order form at checkout, or describe a design you want us to create.</p></div><div class="product-actions"><button class="apparel-btn" id="orderWhatsApp">Order in WhatsApp</button><button class="apparel-btn" id="addToCart">Add to cart</button></div></div>';
  const update=()=>{const color=$('chosenColor').value,size=$('chosenSize').value,n=stockFor(p,color,size);$('variantStock').textContent=n>0?n+' available':'Out of stock';$('chosenQty').max=Math.max(1,n);$('addToCart').disabled=n<1;};
 
- $('orderWhatsApp').onclick=()=>{
+ const addSelectedToCart=()=>{
   const color=$('chosenColor').value,size=$('chosenSize').value,qty=Number($('chosenQty').value),available=stockFor(p,color,size);
-  if(!Number.isInteger(qty)||qty<1||qty>available)return alert('Please choose a valid quantity.');
-  const message=[
-   'Hello Ranowin Production! I want to order this T-Shirt.',
-   '',
-   'Product: '+p.name,
-   'Category: '+(p.category||'Apparel'),
-   'Colour: '+(color||'Standard'),
-   'Size: '+size,
-   'Quantity: '+qty,
-   'Unit price: '+money(p.salePrice||p.basePrice),
-   'Items total: '+money(Number(p.salePrice||p.basePrice)*qty),
-   'Printing method: '+$('printMethod').value,
-   'Print placement: '+$('printPlacement').value,
-   'Back neck label: '+$('neckLabel').value,
-   $('customInstructions').value.trim()?'Custom instructions: '+$('customInstructions').value.trim():'',
-   'Product link: '+window.location.href,
-   '',
-   'Please confirm availability and delivery details.'
-  ].filter(Boolean).join('\n');
-  window.open('https://wa.me/'+APPAREL_WHATSAPP+'?text='+encodeURIComponent(message),'_blank','noopener');
+  if(!Number.isInteger(qty)||qty<1||qty>available){alert('Please choose a valid quantity.');return false;}
+  cart.push({productId:p.id,name:p.name,color,size,qty,unitPrice:Number(p.salePrice||p.basePrice),printMethod:$('printMethod').value,printPlacement:$('printPlacement').value,neckLabel:$('neckLabel').value,customInstructions:$('customInstructions').value.trim()});
+  renderCart();
+  return true;
  };
+ $('orderWhatsApp').onclick=()=>{
+  if(!addSelectedToCart())return;
+  $('orderPanel').classList.remove('hidden');
+  $('orderPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  $('customer').focus({preventScroll:true});
+ };
+ $('addToCart').onclick=()=>{if(addSelectedToCart())alert('Added to your cart.');};
  $('chosenColor').onchange=update;$('chosenSize').onchange=update;update();
  $('detail').querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{$('mainPhoto').src=p.images[Number(b.dataset.photo)];});
- $('addToCart').onclick=()=>{const color=$('chosenColor').value,size=$('chosenSize').value,qty=Number($('chosenQty').value),available=stockFor(p,color,size);if(!Number.isInteger(qty)||qty<1||qty>available)return alert('Please choose a valid quantity.');
- cart.push({productId:p.id,name:p.name,color,size,qty,unitPrice:Number(p.salePrice||p.basePrice),printMethod:$('printMethod').value,printPlacement:$('printPlacement').value,neckLabel:$('neckLabel').value,customInstructions:$('customInstructions').value.trim()});renderCart();alert('Added to your cart.');};
  $('detail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderCart(){
