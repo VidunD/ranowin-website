@@ -53,7 +53,7 @@ function openProduct(id){
    'Product link: '+window.location.href,
    '',
    'Please confirm availability and delivery details.'
-  ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\n');
   window.open('https://wa.me/'+APPAREL_WHATSAPP+'?text='+encodeURIComponent(message),'_blank','noopener');
  };
  $('chosenColor').onchange=update;$('chosenSize').onchange=update;update();
