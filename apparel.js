@@ -58,7 +58,8 @@ async function uploadCustomerDesigns(files){
  }
  return uploaded;
 }
-$('apparelCategories').onclick=e=>{const b=e.target.closest('[data-apparel-category]');if(!b)return;activeCategory=b.dataset.apparelCategory;renderCategories();renderProducts();};\n$('productGrid').onclick=e=>{const b=e.target.closest('[data-product]');if(b)openProduct(b.dataset.product);};
+$('apparelCategories').onclick=e=>{const b=e.target.closest('[data-apparel-category]');if(!b)return;activeCategory=b.dataset.apparelCategory;renderCategories();renderProducts();};
+$('productGrid').onclick=e=>{const b=e.target.closest('[data-product]');if(b)openProduct(b.dataset.product);};
 $('showCart').onclick=()=>{$('orderPanel').classList.toggle('hidden');$('orderPanel').scrollIntoView({behavior:'smooth'});};
 $('orderForm').onsubmit=async e=>{
  e.preventDefault();if(!cart.length)return alert('Your cart is empty.');
