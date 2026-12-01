@@ -69,7 +69,7 @@ function requireSuper_(token){const a=auth_(token);if(a.role!=='SUPER_ADMIN')thr
 function uploadApparelImage(token,dataUrl,fileName){
   auth_(token);
   const raw=String(dataUrl||'');
-  const match=raw.match(/^data:(image\\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/i);
+  const match=raw.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/i);
   if(!match)throw Error('Invalid image. Use JPG, PNG, WEBP or GIF.');
   const bytes=Utilities.base64Decode(match[2]);
   if(bytes.length>5*1024*1024)throw Error('Image must be 5 MB or smaller.');
@@ -78,7 +78,7 @@ function uploadApparelImage(token,dataUrl,fileName){
   if(folderId){try{folder=DriveApp.getFolderById(folderId);}catch(e){folder=null;}}
   if(!folder){folder=DriveApp.createFolder('Ranowin Apparel Product Images');P_().setProperty('APPAREL_IMAGE_FOLDER_ID',folder.getId());}
   const safeName=String(fileName||'product-image').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,80);
-  const file=folder.createFile(Utilities.newBlob(bytes,mime,Date.now()+'-'+safeName.replace(/\\.[^.]+$/,'')+'.'+ext));
+  const file=folder.createFile(Utilities.newBlob(bytes,mime,Date.now()+'-'+safeName.replace(/\.[^.]+$/,'')+'.'+ext));
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
   return {url:'https://drive.google.com/uc?export=view&id='+file.getId(),fileId:file.getId()};
 }
