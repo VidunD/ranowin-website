@@ -21,6 +21,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.CookieManager;
+import org.json.JSONObject;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -60,7 +61,7 @@ public class AdminActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
                 return openExternalIfNeeded(r.getUrl());
             }
-            @Override public void onPageFinished(WebView v, String u) { progress.setVisibility(View.GONE); }
+            @Override public void onPageFinished(WebView v, String u) { progress.setVisibility(View.GONE); applyDarkTheme(v); }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onProgressChanged(WebView v, int p) {
@@ -120,13 +121,25 @@ public class AdminActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
     }
 
-        private void enableDark(WebView w) {
+    private void enableDark(WebView w) {
         WebSettings s = w.getSettings();
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-            WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, true);
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, false);
         } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
-            WebSettingsCompat.setForceDark(s, WebSettingsCompat.FORCE_DARK_ON);
+            WebSettingsCompat.setForceDark(s, WebSettingsCompat.FORCE_DARK_OFF);
         }
+    }
+
+    private void applyDarkTheme(WebView w) {
+        String css = "html,body{background:#09090b!important;color:#f4f4f5!important}"
+            + "body,main,header,section,article,form,fieldset,nav,aside,footer,.card,.panel,.box,.item,.order-card,.product{background-color:#111113!important;color:#f4f4f5!important;border-color:#333338!important}"
+            + "h1,h2,h3,h4,p,label,small,strong,legend,td,th,li,span{color:#f4f4f5!important}"
+            + "input,textarea,select,option{background:#1c1c20!important;color:#fff!important;border:1px solid #48484f!important;color-scheme:dark}"
+            + "button,.button,input[type=button],input[type=submit]{background:#29292f!important;color:#fff!important;border:1px solid #55555f!important}"
+            + "a{color:#c4b5fd!important}img{background-color:#18181b!important}"
+            + "table{background:#111113!important;color:#f4f4f5!important}dialog{background:#111113!important;color:#fff!important}";
+        String script = "(function(){var id='ranowin-native-dark';var old=document.getElementById(id);if(old)old.remove();var s=document.createElement('style');s.id=id;s.textContent=" + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})();";
+        w.evaluateJavascript(script, null);
     }
 
     private boolean openExternalIfNeeded(Uri u) {
@@ -141,7 +154,10 @@ public class AdminActivity extends Activity {
         closePopup();
         popupWeb = new WebView(this);
         setup(popupWeb);
-        popupWeb.setWebViewClient(new WebViewClient());
+        popupWeb.setBackgroundColor(Color.parseColor("#09090B"));
+        popupWeb.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String u) { applyDarkTheme(v); }
+        });
         popupWeb.setWebChromeClient(new WebChromeClient() {
             @Override public void onCloseWindow(WebView w) { closePopup(); }
         });
@@ -172,7 +188,7 @@ public class AdminActivity extends Activity {
             @Override public void onClick(View v) { closePopup(); }
         });
 
-        popupDialog = new Dialog(this, android.R.style.Theme_Material_Light_NoActionBar);
+        popupDialog = new Dialog(this, android.R.style.Theme_Material_NoActionBar);
         popupDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         popupDialog.setContentView(box);
         popupDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
@@ -200,6 +216,7 @@ public class AdminActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (popupDialog != null && popupDialog.isShowing()) { closePopup(); return; }
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
