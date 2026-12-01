@@ -65,6 +65,24 @@ function login(email,password){
 }
 function auth_(token){const raw=CacheService.getScriptCache().get('apparel:'+hash_(String(token||'')));if(!raw)throw Error('Session expired. Sign in again.');return JSON.parse(raw);}
 function requireSuper_(token){const a=auth_(token);if(a.role!=='SUPER_ADMIN')throw Error('Super Admin permission required.');return a;}
+
+function uploadApparelImage(token,dataUrl,fileName){
+  auth_(token);
+  const raw=String(dataUrl||'');
+  const match=raw.match(/^data:(image\\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/i);
+  if(!match)throw Error('Invalid image. Use JPG, PNG, WEBP or GIF.');
+  const bytes=Utilities.base64Decode(match[2]);
+  if(bytes.length>5*1024*1024)throw Error('Image must be 5 MB or smaller.');
+  const mime=match[1].toLowerCase(),ext=mime==='image/jpeg'?'jpg':mime.split('/')[1];
+  let folderId=String(P_().getProperty('APPAREL_IMAGE_FOLDER_ID')||'').trim(),folder;
+  if(folderId){try{folder=DriveApp.getFolderById(folderId);}catch(e){folder=null;}}
+  if(!folder){folder=DriveApp.createFolder('Ranowin Apparel Product Images');P_().setProperty('APPAREL_IMAGE_FOLDER_ID',folder.getId());}
+  const safeName=String(fileName||'product-image').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,80);
+  const file=folder.createFile(Utilities.newBlob(bytes,mime,Date.now()+'-'+safeName.replace(/\\.[^.]+$/,'')+'.'+ext));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
+  return {url:'https://drive.google.com/uc?export=view&id='+file.getId(),fileId:file.getId()};
+}
+
 function saveProduct(token,p){
   const a=auth_(token);p=p||{};const name=String(p.name||'').trim(),cat=String(p.category||'').trim();
   if(!name||name.length>120)throw Error('Enter a product name (max 120 characters).');
@@ -74,7 +92,7 @@ function saveProduct(token,p){
   const colors=Array.isArray(p.colors)?p.colors.map(x=>String(x).trim()).filter(Boolean).slice(0,40):[];
   const sizes=Array.isArray(p.sizes)?Array.from(new Set(p.sizes.map(x=>String(x).trim()).filter(Boolean))).slice(0,40):[];
   if(!sizes.length)throw Error('Add at least one size.');
-  const images=Array.isArray(p.images)?p.images.map(x=>String(x).trim()).filter(x=>/^https:\/\//i.test(x)).slice(0,8):[];
+  const images=Array.isArray(p.images)?p.images.map(x=>String(x).trim()).filter(x=>/^https:\/\//i.test(x)):[];if(JSON.stringify(images).length>45000)throw Error('Too many image links for one product.');
   const stockInput=p.stockBySize&&typeof p.stockBySize==='object'?p.stockBySize:{};const variantInput=p.stockByVariant&&typeof p.stockByVariant==='object'?p.stockByVariant:{};
   const s=DB_().getSheetByName('Products');ensureHeaders_(s,['DiscountPrice','VariantStockJSON']);const m=headerMap_(s),id=String(p.id||'').trim(),all=products_(),old=id?all.find(x=>x.id===id):null;
   if(id&&!old)throw Error('Product not found.');
